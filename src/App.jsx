@@ -1,14 +1,14 @@
 import { useState } from 'react'
 
 import './App.css'
-import Example from './components/Example'
+import ParticleEx from './components/ParticleEx'
 
 function App() {
   const [count, setCount] = useState(0)
 
   return (
     <>
-      <Example />
+      <ParticleEx />
     </>
   )
 }

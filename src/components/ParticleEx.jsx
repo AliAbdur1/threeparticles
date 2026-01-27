@@ -33,16 +33,44 @@ function Example() {
 
     // Textures
     const textureLoader = new THREE.TextureLoader();
+    const particleTexture = textureLoader.load('/17-particles/static/textures/particles/7.png');
 
     // Particles
-    const particlesGeometry = new THREE.SphereGeometry(1, 32, 32) // just SphereGeometry not SphereBufferGeometry as of update
+    const particlesGeometry = new THREE.BufferGeometry();
+    const count = 5000
+
+    const positions = new Float32Array(count * 3)
+    const particleColors = new Float32Array(count * 3)
+
+    for(let i = 0; i < count * 3; i++)
+    {
+      positions[i] = (Math.random()- 0.5) * 10
+      particleColors[i] = Math.random()
+    }
+
+    particlesGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(positions, 3) // three values for one vertex
+    )
+    particlesGeometry.setAttribute(
+      'color',
+      new THREE.BufferAttribute(particleColors, 3) // three values for one vertex
+    )
+
     const particlesMaterial = new THREE.PointsMaterial({
-      size: 0.02,
+      size: 0.1,
       sizeAttenuation: true, // particles get smaller as they move away from the camera
-      color: 0xffffff
+      color: 0xff88cc,
+      transparent: true,
+      alphaMap: (particleTexture),
+      // alphaTest: 0.002 // fix alpha issues with particle png files
+      // depthTest: false // may create bugs if there are other objects in scene
+      depthWrite: false, // may create z-fighting issue
+      blending: THREE.AdditiveBlending,
+      vertexColors: true
     })
 
-    const particles = new THREE.Points(particlesGeometry, particlesMaterial)
+    const particles = new THREE.Points(particlesGeometry, particlesMaterial) // take shape of particle geo and the material as arguments
     scene.add(particles)
 
     // Camera
@@ -107,6 +135,15 @@ function Example() {
     const clock = new THREE.Clock();
     const tick = () => {
       const elapsedTime = clock.getElapsedTime();
+      particles.rotation.y = elapsedTime * 0.05;
+
+      for(let i = 0; i < count; i++)
+      {
+        const i3 = i * 3;
+        const x = particlesGeometry.attributes.position.array[i3]
+        particlesGeometry.attributes.position.array[i3 + 1] = Math.sin(elapsedTime + x)
+      }
+      particlesGeometry.attributes.position.needsUpdate = true;
 
       // Example animation
     //   cube.rotation.y = elapsedTime;
